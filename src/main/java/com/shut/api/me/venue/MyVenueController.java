@@ -60,6 +60,12 @@ public class MyVenueController {
         return venues.update(access.userId(authorization), id, request);
     }
 
+    @PutMapping(ApiPaths.Me.VENUE_LOCATION)
+    public MyVenueDetails setLocation(@RequestHeader(value = "Authorization", required = false) String authorization,
+                                      @PathVariable Long id, @RequestBody LocationRequest request) {
+        return venues.setLocation(access.userId(authorization), id, request);
+    }
+
     @PostMapping(ApiPaths.Me.VENUE_PRICES)
     @ResponseStatus(HttpStatus.CREATED)
     public MyVenueDetails addPrice(@RequestHeader(value = AUTH, required = false) String authorization,

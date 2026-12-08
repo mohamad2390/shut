@@ -1,5 +1,6 @@
 package com.shut.telegram.rental;
 
+import com.shut.telegram.menu.MenuModes;
 import com.shut.rental.RentalItem;
 import com.shut.rental.RentalItemPhoto;
 import com.shut.rental.RentalService;
@@ -38,9 +39,12 @@ class RentalCallbackHandler extends CallbackHandler {
     private final RentalService rentals;
     private final UserService users;
 
+    private final MenuModes modes;
+
     RentalCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate, BotMessenger messenger,
-                          ConversationService conversations, RentalService rentals, UserService users) {
+                          ConversationService conversations, RentalService rentals, UserService users, MenuModes modes) {
         super(telegram, membershipGate);
+        this.modes = modes;
         this.telegram = telegram;
         this.messenger = messenger;
         this.conversations = conversations;
@@ -57,7 +61,7 @@ class RentalCallbackHandler extends CallbackHandler {
     protected void onCallback(CallbackContext context) {
         conversations.clear(context.user().id());
         switch (context.arg(0)) {
-            case "home" -> show(context, RentalScreens.home());
+            case "home" -> show(context, RentalScreens.home(modes.isBusiness(context.user().id())));
             case "search" -> {
                 conversations.begin(context.user().id(), ConversationStep.AWAITING_RENTAL_SEARCH, Map.of());
                 show(context, RentalScreens.askSearch());

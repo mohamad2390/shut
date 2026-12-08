@@ -118,6 +118,27 @@ public class MyVenueApiService {
     }
 
     /**
+     * Pins the venue on the map, or removes the pin when both values are null.
+     *
+     * @throws BadRequestException if only one value is given or a value is outside the earth's range
+     */
+    public MyVenueDetails setLocation(Long ownerId, Long venueId, LocationRequest request) {
+        owned(ownerId, venueId);
+        Double latitude = request.latitude();
+        Double longitude = request.longitude();
+        if ((latitude == null) != (longitude == null)) {
+            throw new BadRequestException("Give both latitude and longitude, or neither to remove the pin");
+        }
+        if (latitude != null && (latitude.isNaN() || longitude.isNaN() || latitude < -90 || latitude > 90
+                || longitude < -180 || longitude > 180)) {
+            throw new BadRequestException("The location is not valid");
+        }
+        Venue venue = venues.update(venueId, ownerId, found -> found.setLocation(latitude, longitude))
+                .orElseThrow(() -> new VenueNotFoundException(venueId));
+        return details(venue);
+    }
+
+    /**
      * @throws BadRequestException if the unit, amount or name is not valid
      * @throws ConflictException   if the venue already has the maximum number of prices
      */
@@ -232,7 +253,8 @@ public class MyVenueApiService {
                 isListed(venue, prices), missing,
                 prices.stream().map(price -> new MyVenueDetails.Price(price.getId(), price.getTitle(),
                         new LabelResponse(price.getUnit().name(), price.getUnit().label()), price.getAmount())).toList(),
-                venues.photoCount(venue.getId()), links == null ? null : links.botUrl().orElse(null));
+                venues.photoCount(venue.getId()), links == null ? null : links.botUrl().orElse(null),
+                venue.getLatitude(), venue.getLongitude());
     }
 
     private OwnerRequestResponse requestResponse(VenueBooking booking) {

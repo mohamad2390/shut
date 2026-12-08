@@ -21,7 +21,7 @@ public class StudioMemberService {
 
     /** The result, and the invited specialist when there is one. */
     public record Invitation(InviteResult result, User user, StudioMember member) {
-        static Invitation of(InviteResult result) {
+        public static Invitation of(InviteResult result) {
             return new Invitation(result, null, null);
         }
     }
@@ -117,6 +117,18 @@ public class StudioMemberService {
     @Transactional(readOnly = true)
     public List<StudioMember> people(Long studioId) {
         return members.findByStudioIdAndStatusOrderByIdAsc(studioId, MemberStatus.ACCEPTED);
+    }
+
+    /** Invitations waiting for this specialist's answer, oldest first. */
+    @Transactional(readOnly = true)
+    public List<StudioMember> invitationsFor(Long userId) {
+        return members.findByUserIdAndStatusOrderByIdAsc(userId, MemberStatus.PENDING);
+    }
+
+    /** The studios this specialist has joined. */
+    @Transactional(readOnly = true)
+    public List<StudioMember> membershipsOf(Long userId) {
+        return members.findByUserIdAndStatusOrderByIdAsc(userId, MemberStatus.ACCEPTED);
     }
 
     @Transactional(readOnly = true)

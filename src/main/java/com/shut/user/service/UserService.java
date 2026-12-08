@@ -2,8 +2,10 @@ package com.shut.user.service;
 
 import com.shut.user.dto.UpdateUserRequest;
 import com.shut.user.dto.UserOnboardingRequest;
+import com.shut.user.entity.TelegramAccount;
 import com.shut.user.entity.User;
 import com.shut.user.exception.UserNotFoundException;
+import com.shut.user.repository.TelegramAccountRepository;
 import com.shut.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,30 +14,55 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final TelegramAccountRepository telegramAccounts;
     private final RoleService roleService;
 
-    public UserService(UserRepository userRepository, RoleService roleService) {
+    public UserService(UserRepository userRepository, TelegramAccountRepository telegramAccounts,
+                       RoleService roleService) {
         this.userRepository = userRepository;
+        this.telegramAccounts = telegramAccounts;
         this.roleService = roleService;
     }
 
-    /** Creates an account with the default roles on first contact, or refreshes Telegram public fields. */
+    /**
+     * The profile of a Telegram account. A new account gets a new profile with the default roles; a known one is
+     * refreshed with the public fields Telegram reports. Only the profile's first account (the one notifications go
+     * to) overwrites the profile's name; the others only fill what is empty.
+     */
     @Transactional
     public User onboard(UserOnboardingRequest request) {
-        return userRepository.findByTelegramId(request.telegramId())
-                .map(user -> {
-                    user.setTelegramUsername(blankToNull(request.telegramUsername()));
-                    user.setFirstName(blankToNull(request.firstName()));
-                    user.setLastName(blankToNull(request.lastName()));
-                    return user;
-                })
-                .orElseGet(() -> {
-                    User user = new User(request.telegramId(), blankToNull(request.firstName()));
-                    user.setTelegramUsername(blankToNull(request.telegramUsername()));
-                    user.setLastName(blankToNull(request.lastName()));
-                    roleService.defaultRoles().forEach(user::addRole);
-                    return userRepository.save(user);
-                });
+        String username = blankToNull(request.telegramUsername());
+        TelegramAccount account = telegramAccounts.findById(request.telegramId()).orElse(null);
+        if (account != null) {
+            User user = userRepository.findById(account.getUserId())
+                    .orElseThrow(() -> new UserNotFoundException(account.getUserId()));
+            account.setUsername(username);
+            refresh(user, request, username);
+            return user;
+        }
+        User user = new User(request.telegramId(), blankToNull(request.firstName()));
+        user.setTelegramUsername(username);
+        user.setLastName(blankToNull(request.lastName()));
+        roleService.defaultRoles().forEach(user::addRole);
+        user = userRepository.save(user);
+        telegramAccounts.save(new TelegramAccount(request.telegramId(), user.getId(), username));
+        return user;
+    }
+
+    private void refresh(User user, UserOnboardingRequest request, String username) {
+        if (user.getTelegramId() == null) {
+            user.setTelegramId(request.telegramId());
+        }
+        boolean first = request.telegramId().equals(user.getTelegramId());
+        if (first || user.getTelegramUsername() == null) {
+            user.setTelegramUsername(username);
+        }
+        if (first || user.getFirstName() == null) {
+            user.setFirstName(blankToNull(request.firstName()));
+        }
+        if (first || user.getLastName() == null) {
+            user.setLastName(blankToNull(request.lastName()));
+        }
     }
 
     @Transactional(readOnly = true)

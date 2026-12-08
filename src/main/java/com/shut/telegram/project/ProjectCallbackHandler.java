@@ -1,5 +1,6 @@
 package com.shut.telegram.project;
 
+import com.shut.telegram.menu.MenuModes;
 import com.shut.common.text.PersianDigits;
 import com.shut.project.Project;
 import com.shut.project.ProjectLimitReachedException;
@@ -29,10 +30,13 @@ class ProjectCallbackHandler extends CallbackHandler {
     private final ProjectPages pages;
     private final TelegramAccountResolver accounts;
 
+    private final MenuModes modes;
+
     ProjectCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate, BotMessenger messenger,
                            ProjectService projects, ProjectCreation creation, ProjectPages pages,
-                           TelegramAccountResolver accounts) {
+                           TelegramAccountResolver accounts, MenuModes modes) {
         super(telegram, membershipGate);
+        this.modes = modes;
         this.messenger = messenger;
         this.projects = projects;
         this.creation = creation;
@@ -51,7 +55,7 @@ class ProjectCallbackHandler extends CallbackHandler {
         switch (context.arg(0)) {
             case "home", "abandon" -> {
                 creation.abandon(telegramId);
-                show(context, ProjectScreens.home());
+                show(context, ProjectScreens.home(modes.isBusiness(context.user().id())));
             }
             case "new" -> show(context, creation.begin(telegramId));
             case "cat" -> ShowcaseCategory.fromKey(context.arg(1)).ifPresent(category ->

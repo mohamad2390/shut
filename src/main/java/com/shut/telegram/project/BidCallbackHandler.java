@@ -87,7 +87,7 @@ class BidCallbackHandler extends CallbackHandler {
 
     private void abandon(CallbackContext context) {
         Optional<Long> projectId = submission.abandon(context.user().id());
-        show(context, projectId.map(id -> pages.view(context.user(), id)).orElseGet(ProjectScreens::home));
+        show(context, projectId.map(id -> pages.view(context.user(), id)).orElseGet(() -> ProjectScreens.home(true)));
     }
 
     private void askToConfirmWithdraw(CallbackContext context, long projectId) {

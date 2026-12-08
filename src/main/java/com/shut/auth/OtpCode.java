@@ -18,7 +18,7 @@ public class OtpCode {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, updatable = false, length = 20)
+    @Column(nullable = false, updatable = false, length = 64)
     private String phone;
 
     @Column(name = "code_hash", nullable = false, updatable = false, length = 64)

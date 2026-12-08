@@ -17,7 +17,7 @@ import com.shut.telegram.profile.ProfileScreenProvider;
 import com.shut.telegram.showcase.ShowcaseScreenProvider;
 import org.springframework.stereotype.Component;
 
-/** Handles presses on the main menu buttons by showing the matching section. */
+/** Handles the shared menu buttons: the home menu of the chosen mode, the choice itself, and my info. */
 @Component
 @TelegramBotEnabled
 class MenuCallbackHandler extends CallbackHandler {
@@ -30,16 +30,21 @@ class MenuCallbackHandler extends CallbackHandler {
     private final CalendarScreenProvider calendarScreens;
     private final BotLinks links;
     private final PhoneLinkPrompt phones;
+    private final HomeMenu home;
+    private final MenuModes modes;
 
     MenuCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate,
                         BotMessenger messenger, ProfileScreenProvider profileScreens,
                         ShowcaseScreenProvider showcaseScreens, PricingScreenProvider pricingScreens,
                         CalendarScreenProvider calendarScreens,
-                        TelegramAccountResolver accounts, BotLinks links, PhoneLinkPrompt phones) {
+                        TelegramAccountResolver accounts, BotLinks links, PhoneLinkPrompt phones,
+                        HomeMenu home, MenuModes modes) {
         super(telegram, membershipGate);
         this.accounts = accounts;
         this.links = links;
         this.phones = phones;
+        this.home = home;
+        this.modes = modes;
         this.messenger = messenger;
         this.profileScreens = profileScreens;
         this.showcaseScreens = showcaseScreens;
@@ -59,7 +64,12 @@ class MenuCallbackHandler extends CallbackHandler {
             return;
         }
         Screen screen = switch (context.arg(0)) {
-            case "home" -> MainMenuScreen.build(BotMessages.MENU_INTRO);
+            case "home" -> home.screen(context.user().id(), BotMessages.MENU_INTRO);
+            case "customer" -> {
+                modes.choose(context.user().id(), MenuMode.CUSTOMER);
+                yield CustomerMenuScreen.build(BotMessages.MENU_INTRO);
+            }
+            case "switch" -> StartScreen.build(BotMessages.MENU_INTRO);
             case "me" -> accounts.resolve(context.user()).isProvider()
                     ? MyInfoScreen.forSpecialist() : MyInfoScreen.forCustomer();
             case "register", "profile" -> profileScreens.forUser(context.user());

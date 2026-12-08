@@ -11,13 +11,17 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    Optional<User> findByTelegramId(Long telegramId);
+    /** Of these members, the ids of those whose phone number is confirmed (it is only stored after a code or a contact). */
+    @Query("select u.id from User u where u.id in :ids and u.phoneNumber is not null")
+    java.util.List<Long> idsWithPhone(@Param("ids") java.util.Collection<Long> ids);
+
+    /** The profile that the Telegram account signs in to; any of a profile's accounts finds it. */
+    @Query("select u from User u where u.id = (select a.userId from TelegramAccount a where a.telegramId = :telegramId)")
+    Optional<User> findByTelegramId(@Param("telegramId") Long telegramId);
 
     Optional<User> findByPhoneNumber(String phoneNumber);
 
     Optional<User> findByTelegramUsernameIgnoreCase(String telegramUsername);
-
-    boolean existsByTelegramId(Long telegramId);
 
     /**
      * Accounts whose name, Telegram username or phone contains the text, newest first.

@@ -20,21 +20,21 @@ final class StudioScreens {
     private StudioScreens() {
     }
 
-    static Screen home() {
+    static Screen home(boolean business) {
+        KeyboardBuilder keyboard = new KeyboardBuilder()
+                .row(InlineKeyboardButton.callback("🔎 دیدن استودیوها", StudioCallbacks.list(0)));
+        if (business) {
+            keyboard.row(InlineKeyboardButton.callback("🏢 استودیوی من", StudioCallbacks.OWNER_HOME));
+        }
+        keyboard.row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME));
         return new Screen("🏢 استودیوها\n\nاستودیوهایی که مجموعه‌ای از خدمات عکاسی و فیلمبرداری ارائه می‌دن. "
-                + "ما فقط شما رو به هم وصل می‌کنیم؛ برای اطمینان، تماس بگیر یا به آدرس استودیو مراجعه کن. "
-                + "اگه استودیو داری، اینجا ثبتش کن.",
-                new KeyboardBuilder()
-                        .row(InlineKeyboardButton.callback("🔎 دیدن استودیوها", StudioCallbacks.list(0)))
-                        .row(InlineKeyboardButton.callback("🏢 استودیوی من", StudioCallbacks.OWNER_HOME))
-                        .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME))
-                        .build());
+                + "ما فقط شما رو به هم وصل می‌کنیم؛ برای اطمینان، تماس بگیر یا به آدرس استودیو مراجعه کن."
+                + (business ? " اگه استودیو داری، اینجا ثبتش کن." : ""), keyboard.build());
     }
 
     static Screen list(Page<Studio> studios) {
         if (studios.isEmpty()) {
-            return new Screen("هنوز استودیویی ثبت نشده. اولین نفر باش!", new KeyboardBuilder()
-                    .row(InlineKeyboardButton.callback("🏢 ثبت استودیوی من", StudioCallbacks.OWNER_HOME))
+            return new Screen("هنوز استودیویی ثبت نشده.", new KeyboardBuilder()
                     .row(InlineKeyboardButton.callback("↩️ استودیوها", StudioCallbacks.HOME))
                     .build());
         }

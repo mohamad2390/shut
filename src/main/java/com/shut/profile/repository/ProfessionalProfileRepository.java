@@ -57,6 +57,17 @@ public interface ProfessionalProfileRepository extends JpaRepository<Professiona
             """, nativeQuery = true)
     List<SkillRow> skillsOf(@Param("userIds") Collection<Long> userIds);
 
+    /** The names of the members that are active and have a name; others are not shown on the site. */
+    @Query("select p.user.id as userId, p.displayName as displayName from ProfessionalProfile p "
+            + "where p.user.id in :userIds and p.user.active = true and p.displayName is not null")
+    List<NameRow> publicNamesOf(@Param("userIds") Collection<Long> userIds);
+
+    interface NameRow {
+        Long getUserId();
+
+        String getDisplayName();
+    }
+
     interface SkillRow {
         Long getUserId();
 

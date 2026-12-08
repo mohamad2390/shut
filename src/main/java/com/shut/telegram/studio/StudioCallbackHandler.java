@@ -1,5 +1,6 @@
 package com.shut.telegram.studio;
 
+import com.shut.telegram.menu.MenuModes;
 import com.shut.studio.Studio;
 import com.shut.studio.StudioMedia;
 import com.shut.studio.StudioMember;
@@ -42,10 +43,13 @@ class StudioCallbackHandler extends CallbackHandler {
     private final StudioNotifier notifier;
     private final UserService users;
 
+    private final MenuModes modes;
+
     StudioCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate, BotMessenger messenger,
                           TelegramAccountResolver accounts, StudioService studios, StudioMemberService members,
-                          StudioNotifier notifier, UserService users) {
+                          StudioNotifier notifier, UserService users, MenuModes modes) {
         super(telegram, membershipGate);
+        this.modes = modes;
         this.telegram = telegram;
         this.messenger = messenger;
         this.accounts = accounts;
@@ -63,7 +67,7 @@ class StudioCallbackHandler extends CallbackHandler {
     @Override
     protected void onCallback(CallbackContext context) {
         switch (context.arg(0)) {
-            case "home" -> show(context, StudioScreens.home());
+            case "home" -> show(context, StudioScreens.home(modes.isBusiness(context.user().id())));
             case "list" -> show(context, StudioScreens.list(studios.listed(page(context.arg(1)), PAGE_SIZE)));
             case "s" -> show(context, listed(context).map(studio -> page(context, studio)).orElseGet(StudioScreens::gone));
             case "of" -> show(context, listed(context).map(this::offeringsScreen).orElseGet(StudioScreens::gone));

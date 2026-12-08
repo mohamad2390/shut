@@ -37,6 +37,22 @@ public class OtpService {
      */
     @Transactional
     public void request(String phone) {
+        request(phone, code -> sms.send(phone, code));
+    }
+
+    /** How a new code reaches the person: by SMS, or as a message from the bot. */
+    @FunctionalInterface
+    public interface Delivery {
+        void send(String code);
+    }
+
+    /**
+     * Like {@link #request(String)} for any key (a phone, or {@code tg:<username>}), with the delivery chosen by the
+     * caller. The same limits apply to every key.
+     */
+    @Transactional
+    public void request(String key, Delivery delivery) {
+        String phone = key;
         OffsetDateTime now = OffsetDateTime.now(clock);
         codes.findFirstByPhoneOrderByIdDesc(phone).ifPresent(last -> {
             if (last.getCreatedAt().isAfter(now.minus(MIN_GAP))) {
@@ -48,7 +64,7 @@ public class OtpService {
         }
         String code = "%06d".formatted(random.nextInt(1_000_000));
         codes.save(new OtpCode(phone, hash(phone, code), now.plus(LIFETIME), now));
-        sms.send(phone, code);
+        delivery.send(code);
     }
 
     /**

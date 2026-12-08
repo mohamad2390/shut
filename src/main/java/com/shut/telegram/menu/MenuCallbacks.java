@@ -5,6 +5,8 @@ public final class MenuCallbacks {
 
     public static final String PREFIX = "menu";
     public static final String HOME = PREFIX + ":home";
+    public static final String CUSTOMER = PREFIX + ":customer";
+    public static final String SWITCH = PREFIX + ":switch";
     public static final String ME = PREFIX + ":me";
     public static final String REGISTER = PREFIX + ":register";
     public static final String PROFILE = PREFIX + ":profile";

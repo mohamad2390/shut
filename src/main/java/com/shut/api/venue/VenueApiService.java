@@ -48,6 +48,18 @@ public class VenueApiService {
                 venues.photoCount(venue.getId())));
     }
 
+    /** The visible venues whose name or city contains {@code text}, newest first; all of them if it is blank. */
+    public PageResponse<VenueListItem> search(String text, int page, int size) {
+        if (text == null || text.isBlank()) {
+            return list(page, size);
+        }
+        var found = venues.listed(text, page, size);
+        Map<Long, List<VenuePrice>> prices = venues.pricesOf(found.stream().map(Venue::getId).toList());
+        return PageResponse.of(found, venue -> new VenueListItem(venue.getId(), venue.getName(), type(venue),
+                venue.getCity(), priceResponses(prices.getOrDefault(venue.getId(), List.of())),
+                venues.photoCount(venue.getId())));
+    }
+
     /** @throws VenueNotFoundException if the venue does not exist or is not visible to other members */
     public VenueDetailsResponse details(Long venueId) {
         Venue venue = visible(venueId);
@@ -55,7 +67,8 @@ public class VenueApiService {
                 venue.getAddress(), venue.getDescription(), venue.getAmenities(), venue.getPhone(),
                 users.findById(venue.getOwnerId()).getTelegramUsername(),
                 priceResponses(venues.prices(venueId)),
-                venues.photos(venueId).stream().map(photo -> new VenuePhotoResponse(photo.getId())).toList());
+                venues.photos(venueId).stream().map(photo -> new VenuePhotoResponse(photo.getId())).toList(),
+                venue.getLatitude(), venue.getLongitude());
     }
 
     /**

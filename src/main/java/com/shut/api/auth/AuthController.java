@@ -31,6 +31,29 @@ public class AuthController {
         return auth.login(request.phone(), request.code());
     }
 
+    /** Messages a code through the bot to the account with that username. 204 whether or not it exists. */
+    @PostMapping(ApiPaths.Auth.BASE + ApiPaths.Auth.USERNAME_REQUEST)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void requestUsernameCode(@RequestBody TelegramUsernameRequest request) {
+        auth.requestUsernameCode(request.username());
+    }
+
+    @PostMapping(ApiPaths.Auth.BASE + ApiPaths.Auth.USERNAME_VERIFY)
+    public LoginResponse verifyUsername(@RequestBody TelegramUsernameVerifyRequest request) {
+        return auth.loginWithUsername(request.username(), request.code());
+    }
+
+    /** Starts "sign in with Telegram": the link opens the bot, which hands out the code to type on the site. */
+    @PostMapping(ApiPaths.Auth.BASE + ApiPaths.Auth.TELEGRAM_START)
+    public TelegramStartedResponse startTelegram() {
+        return auth.startTelegram();
+    }
+
+    @PostMapping(ApiPaths.Auth.BASE + ApiPaths.Auth.TELEGRAM_VERIFY)
+    public LoginResponse verifyTelegram(@RequestBody TelegramVerifyRequest request) {
+        return auth.loginWithTelegram(request.token(), request.code());
+    }
+
     @PostMapping(ApiPaths.Auth.BASE + ApiPaths.Auth.LOGOUT)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@RequestHeader(value = "Authorization", required = false) String authorization) {

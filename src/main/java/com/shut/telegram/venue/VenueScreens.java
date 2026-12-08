@@ -22,21 +22,21 @@ final class VenueScreens {
     private VenueScreens() {
     }
 
-    static Screen home() {
-        return new Screen("📍 مکان‌های عکاسی\n\nعمارت، باغ و استودیوهایی که برای عکاسی و فیلمبرداری اجاره داده می‌شن. "
-                + "اگه خودت مکانی داری، اینجا ثبتش کن.",
-                new KeyboardBuilder()
-                        .row(InlineKeyboardButton.callback("🔎 دیدن مکان‌ها", VenueCallbacks.list(0)))
-                        .row(InlineKeyboardButton.callback("🏡 مکان‌های من", VenueOwnerCallbacks.MINE))
-                        .row(InlineKeyboardButton.callback("📨 درخواست‌های رزرو من", VenueCallbacks.MY_BOOKINGS))
-                        .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME))
-                        .build());
+    static Screen home(boolean business) {
+        KeyboardBuilder keyboard = new KeyboardBuilder()
+                .row(InlineKeyboardButton.callback("🔎 دیدن مکان‌ها", VenueCallbacks.list(0)));
+        if (business) {
+            keyboard.row(InlineKeyboardButton.callback("🏡 مکان‌های من", VenueOwnerCallbacks.MINE));
+        }
+        keyboard.row(InlineKeyboardButton.callback("📨 درخواست‌های رزرو من", VenueCallbacks.MY_BOOKINGS))
+                .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME));
+        return new Screen("📍 مکان‌های عکاسی\n\nعمارت، باغ و استودیوهایی که برای عکاسی و فیلمبرداری اجاره داده می‌شن."
+                + (business ? " اگه خودت مکانی داری، اینجا ثبتش کن." : ""), keyboard.build());
     }
 
     static Screen list(Page<Venue> venues, Map<Long, List<VenuePrice>> prices) {
         if (venues.isEmpty()) {
-            return new Screen("هنوز مکانی ثبت نشده. اولین نفر باش!", new KeyboardBuilder()
-                    .row(InlineKeyboardButton.callback("🏡 ثبت مکان من", VenueOwnerCallbacks.MINE))
+            return new Screen("هنوز مکانی ثبت نشده.", new KeyboardBuilder()
                     .row(InlineKeyboardButton.callback("↩️ مکان‌های عکاسی", VenueCallbacks.HOME))
                     .build());
         }

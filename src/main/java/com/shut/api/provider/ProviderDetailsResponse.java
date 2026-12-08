@@ -20,6 +20,9 @@ public record ProviderDetailsResponse(
         Set<String> skills,
         Set<String> serviceCities,
         Set<String> collaborators,
-        RatingResponse rating
+        RatingResponse rating,
+        boolean verified,
+        long completedProjects,
+        Long startingPrice
 ) {
 }

@@ -7,7 +7,7 @@ import com.shut.telegram.cleanup.ChatCleaner;
 import com.shut.telegram.config.TelegramBotEnabled;
 import com.shut.telegram.conversation.ConversationService;
 import com.shut.telegram.handler.BotMessages;
-import com.shut.telegram.menu.MainMenuScreen;
+import com.shut.telegram.menu.HomeMenu;
 import com.shut.telegram.messaging.BotMessenger;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
@@ -30,13 +30,15 @@ class MemberListWidgetAnswerer implements SharedWidgetAnswerer {
     private final ChatCleaner cleaner;
     private final ConversationService conversations;
     private final BotMessenger messenger;
+    private final HomeMenu home;
 
     MemberListWidgetAnswerer(ProviderRankingService ranking, ProviderSearchService providers,
                              ProviderMenuWidgetPresenter menus, ChatCleaner cleaner, ConversationService conversations,
-                             BotMessenger messenger) {
+                             BotMessenger messenger, HomeMenu home) {
         this.cleaner = cleaner;
         this.conversations = conversations;
         this.messenger = messenger;
+        this.home = home;
         this.ranking = ranking;
         this.providers = providers;
         this.menus = menus;
@@ -71,7 +73,7 @@ class MemberListWidgetAnswerer implements SharedWidgetAnswerer {
         if (HOME.equals(request)) {
             conversations.clear(chatId);
             cleaner.clear(chatId);
-            messenger.send(chatId, MainMenuScreen.build(BotMessages.MENU_INTRO));
+            messenger.send(chatId, home.screen(chatId, BotMessages.MENU_INTRO));
         }
     }
 

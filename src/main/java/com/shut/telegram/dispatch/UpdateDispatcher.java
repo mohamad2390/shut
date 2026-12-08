@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Routes each update to the first handler that supports it. */
+/** Routes each update to the first handler that supports it, unless the sender is blocked. */
 @Component
 @TelegramBotEnabled
 public class UpdateDispatcher {
@@ -18,14 +18,19 @@ public class UpdateDispatcher {
 
     private final List<UpdateHandler> handlers;
     private final ChatMessageLog messageLog;
+    private final BlockedUsers blocked;
 
-    public UpdateDispatcher(List<UpdateHandler> handlers, ChatMessageLog messageLog) {
+    public UpdateDispatcher(List<UpdateHandler> handlers, ChatMessageLog messageLog, BlockedUsers blocked) {
         this.handlers = handlers;
         this.messageLog = messageLog;
+        this.blocked = blocked;
     }
 
     public void dispatch(Update update) {
         rememberMessage(update);
+        if (blocked.refuse(update)) {
+            return;
+        }
         handlers.stream()
                 .filter(handler -> handler.supports(update))
                 .findFirst()

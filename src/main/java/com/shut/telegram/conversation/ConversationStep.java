@@ -34,6 +34,8 @@ public enum ConversationStep {
     AWAITING_VENUE_PHOTO,
     /** The member was asked to share their phone number with the button under the text box. */
     AWAITING_PHONE_CONTACT,
+    /** The code that was sent by SMS to the phone number the member typed. */
+    AWAITING_PHONE_CODE,
     /** The hours of a venue booking request, unless it is for the whole day. */
     AWAITING_BOOKING_TIME,
     /** The note sent with a venue booking request. */

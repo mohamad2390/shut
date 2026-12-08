@@ -69,6 +69,12 @@ public class VenueService {
         return venues.listed(PageRequest.of(page, size));
     }
 
+    /** The visible venues whose name or city contains the text. */
+    @Transactional(readOnly = true)
+    public Page<Venue> listed(String text, int page, int size) {
+        return venues.listedMatching(text.strip(), PageRequest.of(page, size));
+    }
+
     /** Changes the venue if it is the owner's. Empty if there is no such venue of theirs. */
     @Transactional
     public Optional<Venue> update(Long venueId, Long ownerId, Consumer<Venue> change) {

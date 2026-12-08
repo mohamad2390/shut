@@ -7,6 +7,8 @@ import com.shut.telegram.conversation.ConversationService;
 import com.shut.telegram.handler.CallbackContext;
 import com.shut.telegram.handler.CallbackHandler;
 import com.shut.telegram.membership.MembershipGate;
+import com.shut.telegram.menu.MenuMode;
+import com.shut.telegram.menu.MenuModes;
 import com.shut.telegram.messaging.BotMessenger;
 import com.shut.telegram.messaging.Screen;
 import com.shut.user.entity.RoleCodes;
@@ -15,7 +17,7 @@ import com.shut.user.service.RoleService;
 import com.shut.venue.VenueService;
 import org.springframework.stereotype.Component;
 
-/** Handles the business section's buttons: the list of categories and the venue entry. */
+/** Handles the business menu: entering it remembers the business mode, and the venue entry. */
 @Component
 @TelegramBotEnabled
 class BusinessCallbackHandler extends CallbackHandler {
@@ -23,16 +25,20 @@ class BusinessCallbackHandler extends CallbackHandler {
     private final BotMessenger messenger;
     private final ConversationService conversations;
     private final TelegramAccountResolver accounts;
+    private final MenuModes modes;
+    private final BusinessMenu menu;
     private final RoleService roles;
     private final VenueService venues;
 
     BusinessCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate, BotMessenger messenger,
                             ConversationService conversations, TelegramAccountResolver accounts,
-                            RoleService roles, VenueService venues) {
+                            RoleService roles, VenueService venues, MenuModes modes, BusinessMenu menu) {
         super(telegram, membershipGate);
         this.messenger = messenger;
         this.conversations = conversations;
         this.accounts = accounts;
+        this.modes = modes;
+        this.menu = menu;
         this.roles = roles;
         this.venues = venues;
     }
@@ -47,7 +53,7 @@ class BusinessCallbackHandler extends CallbackHandler {
         conversations.clear(context.user().id());
         User user = accounts.resolve(context.user());
         Screen screen = switch (context.arg(0)) {
-            case "home" -> home(user);
+            case "home" -> home(user, context.user().id());
             case "venue" -> venue(user);
             default -> null;
         };
@@ -56,18 +62,9 @@ class BusinessCallbackHandler extends CallbackHandler {
         }
     }
 
-    private Screen home(User user) {
-        return BusinessScreens.home(new BusinessScreens.Held(user.hasRole(RoleCodes.PROVIDER), venueOwner(user),
-                user.hasRole(RoleCodes.STUDIO_OWNER), user.hasRole(RoleCodes.EQUIPMENT_RENTER)));
-    }
-
-    /** Venues can also be created on the web, so owning one counts as the role even if it was never granted. */
-    private boolean venueOwner(User user) {
-        boolean owns = !venues.ownedBy(user.getId()).isEmpty();
-        if (owns && !user.hasRole(RoleCodes.VENUE_OWNER)) {
-            roles.grant(user, RoleCodes.VENUE_OWNER);
-        }
-        return owns || user.hasRole(RoleCodes.VENUE_OWNER);
+    private Screen home(User user, long telegramId) {
+        modes.choose(telegramId, MenuMode.BUSINESS);
+        return menu.home(user);
     }
 
     private Screen venue(User user) {

@@ -16,6 +16,11 @@ public interface WebSessionRepository extends JpaRepository<WebSession, Long> {
     @Query("delete from WebSession s where s.userId = :userId")
     int deleteAllByUserId(@Param("userId") Long userId);
 
+    /** Removes the sign-ins that have already expired. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from WebSession s where s.expiresAt < :now")
+    int deleteExpired(@Param("now") java.time.OffsetDateTime now);
+
     /** Hands every sign-in of one account to another; used when two accounts of the same person become one. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update WebSession s set s.userId = :to where s.userId = :from")

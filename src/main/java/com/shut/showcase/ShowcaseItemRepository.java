@@ -6,10 +6,29 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface ShowcaseItemRepository extends JpaRepository<ShowcaseItem, Long> {
+
+    /** Photos of everyone, newest first; the sort comes with the pageable. */
+    Page<ShowcaseItem> findByMediaType(ShowcaseMediaType mediaType, Pageable pageable);
+
+    Page<ShowcaseItem> findByMediaTypeAndCategory(ShowcaseMediaType mediaType, ShowcaseCategory category,
+                                                   Pageable pageable);
+
+    /** The oldest photo of each of these members, which is what their card shows. */
+    @Query("select i.userId as userId, min(i.id) as itemId from ShowcaseItem i "
+            + "where i.userId in :userIds and i.mediaType = com.shut.showcase.ShowcaseMediaType.PHOTO "
+            + "group by i.userId")
+    List<CoverRow> coversOf(@Param("userIds") Collection<Long> userIds);
+
+    interface CoverRow {
+        Long getUserId();
+
+        Long getItemId();
+    }
 
     long countByUserIdAndCategory(Long userId, ShowcaseCategory category);
 

@@ -1,5 +1,6 @@
 package com.shut.telegram.venue;
 
+import com.shut.telegram.menu.MenuModes;
 import com.shut.telegram.account.TelegramAccountResolver;
 import com.shut.telegram.config.TelegramBotEnabled;
 import com.shut.telegram.conversation.ConversationService;
@@ -59,9 +60,12 @@ class VenueInputHandler implements UpdateHandler {
     private final VenueNotifier notifier;
     private final BotMessenger messenger;
 
+    private final MenuModes modes;
+
     VenueInputHandler(ConversationService conversations, MembershipGate membershipGate,
                       TelegramAccountResolver accounts, VenueService venues, VenueBookingService bookings,
-                      VenueNotifier notifier, BotMessenger messenger) {
+                      VenueNotifier notifier, BotMessenger messenger, MenuModes modes) {
+        this.modes = modes;
         this.conversations = conversations;
         this.membershipGate = membershipGate;
         this.accounts = accounts;
@@ -235,7 +239,7 @@ class VenueInputHandler implements UpdateHandler {
         } catch (VenueBookingException e) {
             conversations.clear(from.id());
             messenger.sendText(chatId, refusal(e.reason()));
-            messenger.send(chatId, VenueScreens.home());
+            messenger.send(chatId, VenueScreens.home(modes.isBusiness(from.id())));
             return;
         }
         conversations.clear(from.id());

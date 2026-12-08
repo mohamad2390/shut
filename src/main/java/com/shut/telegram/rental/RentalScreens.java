@@ -18,16 +18,17 @@ final class RentalScreens {
     private RentalScreens() {
     }
 
-    static Screen home() {
+    static Screen home(boolean business) {
+        KeyboardBuilder keyboard = new KeyboardBuilder()
+                .row(InlineKeyboardButton.callback("🔎 جستجوی تجهیزات", RentalCallbacks.SEARCH))
+                .row(InlineKeyboardButton.callback("🏪 دیدن مغازه‌ها", RentalCallbacks.list(0)));
+        if (business) {
+            keyboard.row(InlineKeyboardButton.callback("🎒 مغازهٔ من", RentalCallbacks.OWNER_HOME));
+        }
+        keyboard.row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME));
         return new Screen("🎒 اجارهٔ تجهیزات\n\nمغازه‌هایی که دوربین، لنز، نور و بقیهٔ تجهیزات رو اجاره می‌دن. "
-                + "ما فقط شما رو به هم وصل می‌کنیم؛ برای اجاره، تماس بگیر یا به آدرس مغازه مراجعه کن. "
-                + "اگه تجهیزات اجاره‌ای داری، اینجا ثبتشون کن.",
-                new KeyboardBuilder()
-                        .row(InlineKeyboardButton.callback("🔎 جستجوی تجهیزات", RentalCallbacks.SEARCH))
-                        .row(InlineKeyboardButton.callback("🏪 دیدن مغازه‌ها", RentalCallbacks.list(0)))
-                        .row(InlineKeyboardButton.callback("🎒 مغازهٔ من", RentalCallbacks.OWNER_HOME))
-                        .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME))
-                        .build());
+                + "ما فقط شما رو به هم وصل می‌کنیم؛ برای اجاره، تماس بگیر یا به آدرس مغازه مراجعه کن."
+                + (business ? " اگه تجهیزات اجاره‌ای داری، اینجا ثبتشون کن." : ""), keyboard.build());
     }
 
     static Screen askSearch() {
@@ -54,8 +55,7 @@ final class RentalScreens {
 
     static Screen list(Page<RentalShop> shops) {
         if (shops.isEmpty()) {
-            return new Screen("هنوز مغازه‌ای ثبت نشده. اولین نفر باش!", new KeyboardBuilder()
-                    .row(InlineKeyboardButton.callback("🎒 ثبت مغازهٔ من", RentalCallbacks.OWNER_HOME))
+            return new Screen("هنوز مغازه‌ای ثبت نشده.", new KeyboardBuilder()
                     .row(InlineKeyboardButton.callback("↩️ اجارهٔ تجهیزات", RentalCallbacks.HOME))
                     .build());
         }

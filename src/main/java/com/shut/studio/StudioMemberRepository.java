@@ -11,6 +11,8 @@ public interface StudioMemberRepository extends JpaRepository<StudioMember, Long
 
     List<StudioMember> findByStudioIdAndStatusOrderByIdAsc(Long studioId, MemberStatus status);
 
+    List<StudioMember> findByUserIdAndStatusOrderByIdAsc(Long userId, MemberStatus status);
+
     long countByStudioId(Long studioId);
 
     long countByStudioIdAndStatus(Long studioId, MemberStatus status);

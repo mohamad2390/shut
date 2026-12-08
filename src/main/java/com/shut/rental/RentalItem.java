@@ -67,4 +67,7 @@ public class RentalItem {
     public void setDailyPrice(long dailyPrice) { this.dailyPrice = dailyPrice; }
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean available) { this.available = available; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 }

@@ -24,11 +24,12 @@ public class VenueController {
         this.venues = venues;
     }
 
-    /** Newest first. Pages count from 0. */
+    /** Newest first; {@code q} keeps the venues whose name or city contains it. Pages count from 0. */
     @GetMapping
-    public PageResponse<VenueListItem> list(@RequestParam(defaultValue = "0") int page,
+    public PageResponse<VenueListItem> list(@RequestParam(required = false) String q,
+                                            @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "0") int size) {
-        return venues.list(Paging.page(page), Paging.size(size));
+        return venues.search(q, Paging.page(page), Paging.size(size));
     }
 
     @GetMapping(ApiPaths.Venues.BY_ID)

@@ -1,9 +1,11 @@
 package com.shut.telegram.business;
 
+import com.shut.telegram.market.MarketCallbacks;
 import com.shut.telegram.menu.MenuCallbacks;
 import com.shut.telegram.messaging.KeyboardBuilder;
 import com.shut.telegram.messaging.Screen;
 import com.shut.telegram.model.InlineKeyboardButton;
+import com.shut.telegram.project.ProjectCallbacks;
 import com.shut.telegram.rental.RentalCallbacks;
 import com.shut.telegram.studio.StudioCallbacks;
 import com.shut.telegram.venue.VenueCallbacks;
@@ -19,7 +21,7 @@ final class BusinessScreens {
     }
 
     static Screen home(Held held) {
-        String text = "💼 ورود به‌عنوان کسب‌وکار\n\n"
+        String text = "💼 منوی کسب‌وکار\n\n"
                 + "توی کدوم دسته می‌خوای فعالیت کنی؟ می‌تونی توی چند دسته فعال باشی، و هر دسته رو هر وقت خواستی "
                 + "جداگانه ثبت‌نام کنی؛ لازم نیست همین الان همه رو بزنی.";
         return new Screen(text, new KeyboardBuilder()
@@ -28,7 +30,10 @@ final class BusinessScreens {
                 .row(InlineKeyboardButton.callback(mark(held.studio()) + "🏢 استودیودار", StudioCallbacks.OWNER_HOME))
                 .row(InlineKeyboardButton.callback(mark(held.venue()) + "🏰 عمارت‌دار (مکان عکاسی)", BusinessCallbacks.VENUE))
                 .row(InlineKeyboardButton.callback(mark(held.rental()) + "🎒 اجاره‌دهندهٔ تجهیزات", RentalCallbacks.OWNER_HOME))
-                .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME))
+                .row(InlineKeyboardButton.callback("📋 پروژه‌های مناقصه‌ای", ProjectCallbacks.HOME))
+                .row(InlineKeyboardButton.callback("🛒 بازار تجهیزات", MarketCallbacks.HOME))
+                .row(InlineKeyboardButton.callback("👤 اطلاعات من", MenuCallbacks.ME),
+                        InlineKeyboardButton.callback("🔁 تغییر نوع ورود", MenuCallbacks.SWITCH))
                 .build());
     }
 

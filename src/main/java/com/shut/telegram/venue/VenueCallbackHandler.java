@@ -1,5 +1,6 @@
 package com.shut.telegram.venue;
 
+import com.shut.telegram.menu.MenuModes;
 import com.shut.calendar.CalendarService;
 import com.shut.calendar.CalendarStatus;
 import com.shut.common.calendar.JalaliMonth;
@@ -55,11 +56,14 @@ class VenueCallbackHandler extends CallbackHandler {
     private final VenueBookingService bookings;
     private final CalendarService dates;
 
+    private final MenuModes modes;
+
     VenueCallbackHandler(TelegramApiClient telegram, MembershipGate membershipGate, BotMessenger messenger,
                          ConversationService conversations, TelegramAccountResolver accounts, UserService users,
                          VenueService venues, VenueCalendarService venueCalendar, VenueBookingService bookings,
-                         CalendarService dates) {
+                         CalendarService dates, MenuModes modes) {
         super(telegram, membershipGate);
+        this.modes = modes;
         this.telegram = telegram;
         this.messenger = messenger;
         this.conversations = conversations;
@@ -79,7 +83,7 @@ class VenueCallbackHandler extends CallbackHandler {
     @Override
     protected void onCallback(CallbackContext context) {
         switch (context.arg(0)) {
-            case "home" -> showFresh(context, VenueScreens.home());
+            case "home" -> showFresh(context, VenueScreens.home(modes.isBusiness(context.user().id())));
             case "list" -> showList(context);
             case "v" -> openVenue(context);
             case "ph" -> sendPhotos(context);

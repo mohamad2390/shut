@@ -9,37 +9,40 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Ties a phone number to a Telegram account, so signing in on the web with that number opens the same account the bot
- * uses. If the number already has a web-only account, that account is folded into the Telegram one.
+ * Ties a phone number to the profile a Telegram account uses. If the number already belongs to another profile (for
+ * instance one made on the web), the Telegram account joins that profile: its data moves over and the empty profile it
+ * had is deleted. Several Telegram accounts can end up on one profile, which is how the admins of a studio share one.
  *
- * <p>A web-only account holds nothing but its sign-ins today. When the web app starts creating data under an account
- * (bookings, reviews), {@link #linkPhone} must move that data too before it deletes the web-only account.
+ * <p>The caller must have proved that the person owns the number (a code by SMS, or the contact Telegram vouches for).
  */
 @Service
 public class AccountLinkService {
 
     public enum Result {
-        /** The number now belongs to the account. */
+        /** The number now belongs to the profile. */
         LINKED,
-        /** A web-only account with this number existed; its sign-ins now belong to the Telegram account. */
+        /** The number belonged to another profile; the Telegram account now uses that one. */
         MERGED,
-        /** The account already had this number. */
+        /** The profile already had this number. */
         ALREADY_LINKED,
-        /** The number belongs to another Telegram account. */
-        TAKEN
+        /** The Telegram account's profile has another number, so it cannot join this number's profile. */
+        DIFFERENT_PHONE,
+        /** One of the two profiles is blocked. */
+        BLOCKED
     }
 
     private final UserRepository users;
-    private final WebSessionRepository sessions;
+    private final AccountMerger merger;
 
-    public AccountLinkService(UserRepository users, WebSessionRepository sessions) {
+    public AccountLinkService(UserRepository users, AccountMerger merger) {
         this.users = users;
-        this.sessions = sessions;
+        this.merger = merger;
     }
 
     /**
-     * @param userId the Telegram account
+     * @param userId the profile the Telegram account uses now
      * @param phone  normalized, see {@link PhoneNumbers}
+     * @throws AccountMergeConflictException if both profiles hold data that collides; nothing is changed then
      */
     @Transactional
     public Result linkPhone(Long userId, String phone) {
@@ -52,15 +55,36 @@ public class AccountLinkService {
             user.setPhoneNumber(phone);
             return Result.LINKED;
         }
-        User other = owner.get();
-        if (other.getTelegramId() != null) {
-            return Result.TAKEN;
+        User target = owner.get();
+        if (user.getPhoneNumber() != null) {
+            return Result.DIFFERENT_PHONE;
         }
-        sessions.moveAll(other.getId(), user.getId());
-        users.delete(other);
-        // The delete must reach the database before the number is set on the other account: the number is unique.
-        users.flush();
-        user.setPhoneNumber(phone);
+        if (!user.isActive() || !target.isActive()) {
+            return Result.BLOCKED;
+        }
+        join(user, target);
         return Result.MERGED;
+    }
+
+    /** Moves {@code from} into {@code target} and deletes {@code from}. */
+    private void join(User from, User target) {
+        from.getRoles().forEach(target::addRole);
+        if (target.getFirstName() == null) {
+            target.setFirstName(from.getFirstName());
+        }
+        if (target.getLastName() == null) {
+            target.setLastName(from.getLastName());
+        }
+        Long firstTelegramId = from.getTelegramId();
+        String username = from.getTelegramUsername();
+        users.flush();
+        merger.moveEverything(from.getId(), target.getId());
+        users.delete(from);
+        // The delete must reach the database first: a Telegram id is unique across profiles.
+        users.flush();
+        if (target.getTelegramId() == null && firstTelegramId != null) {
+            target.setTelegramId(firstTelegramId);
+            target.setTelegramUsername(username);
+        }
     }
 }

@@ -45,6 +45,12 @@ public class Venue {
     @Column(length = 30)
     private String phone;
 
+    @Column
+    private Double latitude;
+
+    @Column
+    private Double longitude;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -83,4 +89,18 @@ public class Venue {
     public void setPhone(String phone) { this.phone = phone; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    /** Pins the venue on the map; both values or, to remove the pin, {@code null} for both. */
+    public void setLocation(Double latitude, Double longitude) {
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
 }

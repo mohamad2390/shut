@@ -32,16 +32,20 @@ final class ProjectScreens {
     private ProjectScreens() {
     }
 
-    static Screen home() {
-        return new Screen(
-                "📋 پروژه‌ها\n\nپروژه‌ات رو تعریف کن تا متخصص‌ها براش پیشنهاد قیمت بدن، یا پروژه‌های بقیه رو ببین و پیشنهاد بده.",
-                new KeyboardBuilder()
-                        .row(InlineKeyboardButton.callback("➕ پروژه‌ی جدید", ProjectCallbacks.NEW))
-                        .row(InlineKeyboardButton.callback("🔎 پروژه‌های باز", ProjectCallbacks.open(ProjectCallbacks.ALL, 0)))
-                        .row(InlineKeyboardButton.callback("📁 پروژه‌های من", ProjectCallbacks.mine(0)),
-                                InlineKeyboardButton.callback("🧾 پیشنهادهای من", BidCallbacks.mine(0)))
-                        .row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME))
-                        .build());
+    static Screen home(boolean business) {
+        KeyboardBuilder keyboard = new KeyboardBuilder()
+                .row(InlineKeyboardButton.callback("➕ پروژه‌ی جدید", ProjectCallbacks.NEW));
+        if (business) {
+            keyboard.row(InlineKeyboardButton.callback("🔎 پروژه‌های باز", ProjectCallbacks.open(ProjectCallbacks.ALL, 0)));
+            keyboard.row(InlineKeyboardButton.callback("📁 پروژه‌های من", ProjectCallbacks.mine(0)),
+                    InlineKeyboardButton.callback("🧾 پیشنهادهای من", BidCallbacks.mine(0)));
+        } else {
+            keyboard.row(InlineKeyboardButton.callback("📁 پروژه‌های من", ProjectCallbacks.mine(0)));
+        }
+        keyboard.row(InlineKeyboardButton.callback("🏠 منوی اصلی", MenuCallbacks.HOME));
+        return new Screen(business
+                ? "📋 پروژه‌ها\n\nپروژه‌ات رو تعریف کن تا متخصص‌ها براش پیشنهاد قیمت بدن، یا پروژه‌های بقیه رو ببین و پیشنهاد بده."
+                : "📋 پروژه‌ها\n\nپروژه‌ات رو تعریف کن تا متخصص‌ها براش پیشنهاد قیمت بدن.", keyboard.build());
     }
 
     // ---- creating a project -------------------------------------------------------------------------------

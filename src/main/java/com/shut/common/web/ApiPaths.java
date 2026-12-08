@@ -25,9 +25,23 @@ public interface ApiPaths {
     interface Providers {
         String BASE = API_V1 + "/providers";
         String BY_ID = "/{id}";
+        String STUDIOS = "/{id}/studios";
+        String REVIEWS = "/{id}/reviews";
+        String CALENDAR = "/{id}/calendar";
         String SHOWCASE = "/{id}/showcase";
         String SHOWCASE_CATEGORIES = "/{id}/showcase/categories";
         String SHOWCASE_MEDIA = "/{id}/showcase/{itemId}/media";
+    }
+
+    /** The photos of all specialists, for the portfolio wall of the web app. */
+    interface ShowcaseFeed {
+        String BASE = API_V1 + "/showcase";
+    }
+
+    /** The newest comments about specialists, for the home page. */
+    interface Reviews {
+        String BASE = API_V1 + "/reviews";
+        String RECENT = "/recent";
     }
 
     /** Public read-only view of the studios, for the web app. */
@@ -63,6 +77,10 @@ public interface ApiPaths {
         String OTP_REQUEST = "/otp/request";
         String OTP_VERIFY = "/otp/verify";
         String LOGOUT = "/logout";
+        String USERNAME_REQUEST = "/telegram-username/request";
+        String USERNAME_VERIFY = "/telegram-username/verify";
+        String TELEGRAM_START = "/telegram/start";
+        String TELEGRAM_VERIFY = "/telegram/verify";
     }
 
     /** The signed-in member. */
@@ -77,12 +95,30 @@ public interface ApiPaths {
         String BOOKINGS = "/bookings";
         String VENUES = "/venues";
         String VENUE = "/venues/{id}";
+        String VENUE_LOCATION = "/venues/{id}/location";
         String VENUE_PRICES = "/venues/{id}/prices";
         String VENUE_PRICE = "/venues/{id}/prices/{priceId}";
         String VENUE_CALENDAR = "/venues/{id}/calendar";
         String VENUE_CALENDAR_DAY = "/venues/{id}/calendar/{date}";
         String VENUE_REQUESTS = "/venues/{id}/requests";
         String VENUE_REQUEST = "/venues/{id}/requests/{bookingId}";
+        String STUDIO = "/studio";
+        String STUDIO_SERVICES = "/studio/services";
+        String STUDIO_OFFERINGS = "/studio/offerings";
+        String STUDIO_OFFERING = "/studio/offerings/{id}";
+        String STUDIO_PEOPLE = "/studio/people";
+        String STUDIO_PERSON = "/studio/people/{userId}";
+        String STUDIO_INVITATIONS = "/studio-invitations";
+        String STUDIO_INVITATION = "/studio-invitations/{id}";
+        String STUDIO_MEMBERSHIPS = "/studio-memberships";
+        String STUDIO_MEMBERSHIP = "/studio-memberships/{studioId}";
+        String RENTAL = "/rental";
+        String RENTAL_ITEMS = "/rental/items";
+        String RENTAL_ITEM = "/rental/items/{id}";
+        String EQUIPMENT_TYPES = "/equipment/types";
+        String EQUIPMENT_BRANDS = "/equipment/types/{typeId}/brands";
+        String EQUIPMENT_MODELS = "/equipment/types/{typeId}/brands/{brandId}/models";
+        String EQUIPMENT_NEW_MODEL = "/equipment/models";
         String LISTINGS = "/listings";
         String LISTING = "/listings/{id}";
         String LISTING_STATUS = "/listings/{id}/status";

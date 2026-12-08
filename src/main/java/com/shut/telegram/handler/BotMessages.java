@@ -7,6 +7,7 @@ public final class BotMessages {
             "برای استفاده از ربات باید اول عضو کانال بشی. بعد از عضویت دوباره /start رو بزن.";
     public static final String JOIN_BUTTON = "عضویت در کانال";
     public static final String TEMPORARY_ERROR = "مشکلی پیش اومد. لطفاً چند لحظه دیگه دوباره امتحان کن.";
+    public static final String BLOCKED = "حساب تو مسدود شده و نمی‌تونی از ربات استفاده کنی.";
     public static final String MENU_INTRO = "منوی اصلی";
     public static final String CANCELLED = "انجام کار لغو شد.";
 

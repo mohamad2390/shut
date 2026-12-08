@@ -53,6 +53,13 @@ public class StudioApiService {
                         .sorted(Comparator.comparing(StudioPersonResponse::name)).toList());
     }
 
+    /** The visible studios this specialist is listed in. */
+    public List<StudioRefResponse> studiosOf(Long userId) {
+        return members.membershipsOf(userId).stream()
+                .flatMap(member -> studios.findListed(member.getStudioId()).stream())
+                .map(studio -> new StudioRefResponse(studio.getId(), studio.getName(), studio.getCity())).toList();
+    }
+
     private String name(Long userId) {
         User user = users.findById(userId);
         String name = ((user.getFirstName() == null ? "" : user.getFirstName()) + " "

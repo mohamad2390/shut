@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /** Tells a specialist about an invitation and the owner about the answer. A failed message is only logged. */
 @Component
 @TelegramBotEnabled
-class StudioNotifier {
+public class StudioNotifier {
 
     private static final Logger log = LoggerFactory.getLogger(StudioNotifier.class);
 
@@ -47,7 +47,7 @@ class StudioNotifier {
     }
 
     /** Sends the specialist the invitation with buttons to accept or decline. False if it could not be sent. */
-    boolean invited(Studio studio, StudioMember member) {
+    public boolean invited(Studio studio, StudioMember member) {
         return send(member.getUserId(), new Screen("🏢 دعوت به استودیو\n\n" + nameOf(studio.getOwnerId())
                 + " تو رو به لیست افراد استودیوی «" + studio.getName() + "» دعوت کرده. "
                 + "اگه قبول کنی، اسمت توی صفحهٔ استودیو برای همه نمایش داده می‌شه.",
@@ -58,7 +58,7 @@ class StudioNotifier {
     }
 
     /** Tells the owner whether the specialist accepted. */
-    void answered(Studio studio, Long userId, boolean accepted) {
+    public void answered(Studio studio, Long userId, boolean accepted) {
         send(studio.getOwnerId(), Screen.of((accepted ? "✅ " : "❌ ") + nameOf(userId)
                 + (accepted ? " دعوتت رو قبول کرد و به افراد استودیو اضافه شد." : " دعوتت رو رد کرد.")));
     }
